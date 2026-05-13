@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>MH Leads Portal</title>
+<style>
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --text: #1a1a18;
+    --text2: #6b6b64;
+    --text3: #9b9b92;
+    --accent: #3d5a3e;
+    --accent-light: #e8f0e8;
+    --accent-text: #2a3f2b;
+    --wa: #1a7a4a;
+    --wa-light: #e2f4eb;
+    --call: #1a4a7a;
+    --call-light: #e2edf4;
+    --danger: #7a2020;
+    --danger-light: #f4e2e2;
+    --warn: #7a5a10;
+    --warn-light: #f4f0e2;
+    --info: #1a3a7a;
+    --info-light: #e2e8f4;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-pill: 20px;
+    --font: 'DM Sans', system-ui, sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.05);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  .topbar-left h1 { font-size: 16px; font-weight: 600; color: var(--text); }
+  .topbar-left p { font-size: 12px; color: var(--text2); margin-top: 1px; }
+  .badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .badge-vol { background: var(--accent-light); color: var(--accent-text); }
+  .badge-admin { background: #ede8f4; color: #3a2a6b; }
+
+  /* SCREENS */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* LANDING */
+  .landing-body {
+    padding: 24px 16px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .landing-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+  .landing-card h2 { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+  .landing-card p { font-size: 13px; color: var(--text2); margin-bottom: 20px; }
+  label { font-size: 12px; font-weight: 500; color: var(--text2); display: block; margin-bottom: 6px; letter-spacing: 0.03em; text-transform: uppercase; }
+  select, input, textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    font-family: var(--font);
+    font-size: 14px;
+    background: var(--surface);
+    color: var(--text);
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  select:focus, input:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 64px; }
+  .select-wrap { position: relative; margin-bottom: 16px; }
+  .select-wrap::after {
+    content: '▾';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text3);
+    pointer-events: none;
+    font-size: 12px;
+  }
+  .btn-primary {
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn-primary:active { opacity: 0.85; transform: scale(0.99); }
+  .lead-count-hint {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 13px;
+    color: var(--text2);
+  }
+  .lead-count-hint strong { color: var(--text); }
+
+  /* VOLUNTEER LEADS */
+  .vol-body { padding: 12px; max-width: 480px; margin: 0 auto; }
+  .lead-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .lead-header { margin-bottom: 12px; }
+  .lead-num-row { display: flex; align-items: center; justify-content: space-between; }
+  .lead-name { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .lead-num { font-family: var(--font-mono); font-size: 14px; color: var(--text2); }
+  .lead-sno { font-size: 11px; color: var(--text3); }
+  .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .action-btn:active { opacity: 0.8; transform: scale(0.98); }
+  .btn-call { background: var(--call-light); color: var(--call); }
+  .btn-wa { background: var(--wa-light); color: var(--wa); }
+  .call-icon { font-size: 16px; }
+
+  .section-divider {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .field-group { margin-bottom: 10px; }
+  .field-label { font-size: 11px; font-weight: 500; color: var(--text2); margin-bottom: 5px; letter-spacing: 0.03em; text-transform: uppercase; }
+
+  .second-call-box {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    margin-top: 10px;
+  }
+  .second-call-box .section-divider { color: var(--text3); margin-bottom: 10px; }
+
+  .save-btn {
+    width: 100%;
+    padding: 11px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: opacity 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .save-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .save-btn:active:not(:disabled) { opacity: 0.85; }
+  .save-success {
+    background: var(--accent-light);
+    color: var(--accent-text);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: 8px;
+    text-align: center;
+    display: none;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text2);
+  }
+  .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state h3 { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .empty-state p { font-size: 13px; }
+
+  /* ADMIN */
+  .admin-body { padding: 12px; max-width: 540px; margin: 0 auto; }
+  .filter-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stat-card {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+  .stat-label { font-size: 11px; color: var(--text2); margin-bottom: 3px; font-weight: 500; }
+  .stat-val { font-size: 24px; font-weight: 700; color: var(--text); }
+
+  .admin-lead-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+  .admin-lead-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .admin-lead-name { font-size: 14px; font-weight: 600; }
+  .admin-lead-num { font-family: var(--font-mono); font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .status-pill {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-left: 8px;
+  }
+  .pill-pending { background: #f4f0e2; color: #7a5a10; }
+  .pill-interested { background: #e2f4eb; color: #1a5a2a; }
+  .pill-registered { background: #e8f0e8; color: #2a3f2b; }
+  .pill-notinterested { background: #f4e2e2; color: #7a2020; }
+  .pill-followup { background: #e2e8f4; color: #1a3a7a; }
+  .pill-notanswered { background: #f0efe9; color: #4a4a40; }
+  .pill-wrongnumber { background: #f4e8e2; color: #7a3a1a; }
+  .pill-outofnetwork { background: #ede8f4; color: #3a2a6b; }
+  .pill-elsewhere { background: #f4e8f0; color: #6b2a4a; }
+
+  .date-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .date-tag {
+    font-size: 10px;
+    color: var(--text2);
+    background: var(--surface2);
+    padding: 3px 8px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+  }
+  .assign-row { display: flex; align-items: center; gap: 8px; }
+  .assign-label { font-size: 12px; color: var(--text2); white-space: nowrap; font-weight: 500; }
+  .assign-select {
+    flex: 1;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .admin-action-btns { display: flex; gap: 8px; margin-top: 12px; }
+  .btn-secondary {
+    flex: 1;
+    padding: 10px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+    text-align: center;
+  }
+  .btn-secondary:hover { background: var(--surface2); }
+
+  /* LOADING */
+  .loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    gap: 12px;
+    color: var(--text2);
+    font-size: 13px;
+  }
+  .spinner {
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--text);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 999;
+    transition: transform 0.25s ease;
+    white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { background: var(--accent); }
+  .toast.error { background: var(--danger); }
+
+  .switch-btn {
+    background: none;
+    border: none;
+    font-family: var(--font);
+    font-size: 12px;
+    color: var(--text2);
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    text-decoration: underline;
+  }
+
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono&display=swap');
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- TOPBAR -->
+<div class="topbar" id="topbar">
+  <div class="topbar-left">
+    <h1 id="topbar-title">MH Leads Portal</h1>
+    <p id="topbar-sub">Loading...</p>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span class="badge badge-vol" id="role-badge">Volunteer</span>
+    <button class="switch-btn" id="switch-btn" style="display:none;" onclick="handleSwitch()">Switch</button>
+  </div>
+</div>
+
+<!-- SCREEN: LANDING -->
+<div class="screen active" id="screen-landing">
+  <div class="landing-body">
+    <div class="landing-card">
+      <h2>Welcome 👋</h2>
+      <p>Select your name to view and update your assigned leads.</p>
+      <label for="vol-select">Who are you?</label>
+      <div class="select-wrap">
+        <select id="vol-select">
+          <option value="">— Select your name —</option>
+          <option>Ashima</option>
+          <option>Herman</option>
+          <option>Kiran B</option>
+          <option>Kiran N</option>
+          <option>LNR</option>
+          <option>Nickey</option>
+          <option>Nitish</option>
+          <option>Rewa</option>
+          <option>Surya</option>
+        </select>
+      </div>
+      <button class="btn-primary" onclick="handleVolLogin()">View my leads →</button>
+      <div class="lead-count-hint" id="lead-count-hint" style="display:none;">
+        You have <strong id="lead-count-num">0</strong> leads assigned to you
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: VOLUNTEER LEADS -->
+<div class="screen" id="screen-vol">
+  <div class="vol-body" id="vol-leads-container">
+    <div class="loading"><div class="spinner"></div>Loading your leads...</div>
+  </div>
+</div>
+
+<!-- SCREEN: ADMIN -->
+<div class="screen" id="screen-admin">
+  <div class="admin-body">
+    <div class="filter-card">
+      <label for="admin-vol-filter">Filter by volunteer</label>
+      <div class="select-wrap" style="margin-bottom:14px;">
+        <select id="admin-vol-filter" onchange="renderAdmin()">
+          <option value="">All volunteers</option>
+          <option>Ashima</option>
+          <option>Herman</option>
+          <option>Kiran B</option>
+          <option>Kiran N</option>
+          <option>LNR</option>
+          <option>Nickey</option>
+          <option>Nitish</option>
+          <option>Rewa</option>
+          <option>Surya</option>
+        </select>
+      </div>
+      <div class="stats-grid" id="admin-stats"></div>
+      <div class="admin-action-btns">
+        <button class="btn-secondary" onclick="loadSheet()">↻ Refresh</button>
+        <button class="btn-secondary" style="background:var(--accent);color:#fff;border-color:var(--accent);" onclick="saveAllAssignments()">Save assignments</button>
+      </div>
+    </div>
+    <div id="admin-leads-container">
+      <div class="loading"><div class="spinner"></div>Loading leads...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SHEET_ID = '1k53oqseFyAkBwxdUj74yIzRZriRZ4fWXJWDF_b1dJfc';
+const SHEET_NAME = 'MH - Leads';
+const VOLUNTEERS = ['Ashima','Herman','Kiran B','Kiran N','LNR','Nickey','Nitish','Rewa','Surya'];
+const STATUSES = [
+  '— select status —',
+  'Not Answered/Busy',
+  'Wrong Number',
+  'Out of Network',
+  'Follow up Needed',
+  'Interested',
+  'Not Interested',
+  'Registered',
+  'Registered Elsewhere'
+];
+
+// Column indices (0-based): A=0 S.No, B=1 Name, C=2 Number, D=3 Volunteer,
+// E=4 1st Status, F=5 1st Comment, G=6 1st Date,
+// H=7 2nd Status, I=8 2nd Comment, J=9 2nd Date
+const COL = { sno:0, name:1, number:2, volunteer:3, s1:4, c1:5, d1:6, s2:7, c2:8, d2:9 };
+
+let allRows = []; // raw rows from sheet (index 0 = header)
+let isAdmin = false;
+let currentVol = '';
+
+const params = new URLSearchParams(window.location.search);
+isAdmin = params.get('admin') === 'true';
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+function setTopbar(title, sub, role) {
+  document.getElementById('topbar-title').textContent = title;
+  document.getElementById('topbar-sub').textContent = sub;
+  const badge = document.getElementById('role-badge');
+  badge.textContent = role === 'admin' ? 'Admin' : 'Volunteer';
+  badge.className = 'badge ' + (role === 'admin' ? 'badge-admin' : 'badge-vol');
+}
+
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d);
+  if (isNaN(dt)) return d;
+  return dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+}
+
+function statusPillClass(s) {
+  if (!s || s.startsWith('—')) return 'pill-pending';
+  const sl = s.toLowerCase();
+  if (sl.includes('interested') && !sl.includes('not')) return 'pill-interested';
+  if (sl.includes('not interested')) return 'pill-notinterested';
+  if (sl.includes('registered elsewhere')) return 'pill-elsewhere';
+  if (sl.includes('registered')) return 'pill-registered';
+  if (sl.includes('follow')) return 'pill-followup';
+  if (sl.includes('not answered') || sl.includes('busy')) return 'pill-notanswered';
+  if (sl.includes('wrong')) return 'pill-wrongnumber';
+  if (sl.includes('out of network')) return 'pill-outofnetwork';
+  return 'pill-pending';
+}
+
+function formatNumber(raw) {
+  if (!raw) return '';
+  let n = String(raw).replace(/[^0-9]/g, '');
+  if (n.length === 10) return '+91 ' + n.slice(0,5) + ' ' + n.slice(5);
+  if (n.length === 12 && n.startsWith('91')) return '+91 ' + n.slice(2,7) + ' ' + n.slice(7);
+  return n;
+}
+
+function telLink(raw) {
+  let n = String(raw).replace(/[^0-9]/g, '');
+  if (n.length === 10) return 'tel:+91' + n;
+  if (n.length === 12 && n.startsWith('91')) return 'tel:+' + n;
+  return 'tel:' + n;
+}
+
+function waLink(raw) {
+  let n = String(raw).replace(/[^0-9]/g, '');
+  if (n.length === 10) n = '91' + n;
+  return 'https://wa.me/' + n;
+}
+
+async function getAccessToken() {
+  // Uses gapi / identity services injected by Claude's Google connector
+  return new Promise((resolve, reject) => {
+    if (window.google && window.google.accounts) {
+      // already available
+      resolve(null);
+    } else {
+      resolve(null);
+    }
+  });
+}
+
+async function sheetsRequest(method, range, body = null) {
+  const base = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}`;
+  let url, opts;
+  if (method === 'GET') {
+    url = `${base}/values/${encodeURIComponent(range)}?valueRenderOption=FORMATTED_VALUE`;
+    opts = { method: 'GET', headers: { 'Content-Type': 'application/json' } };
+  } else {
+    url = `${base}/values/${encodeURIComponent(range)}?valueInputOption=USER_ENTERED`;
+    opts = { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+  }
+  const resp = await fetch(url, opts);
+  if (!resp.ok) {
+    const err = await resp.json();
+    throw new Error(err.error?.message || 'Sheets API error');
+  }
+  return resp.json();
+}
+
+async function loadSheet() {
+  try {
+    showToast('Refreshing...', '');
+    const data = await sheetsRequest('GET', `${SHEET_NAME}!A1:J1000`);
+    allRows = data.values || [];
+    showToast('Loaded ✓', 'success');
+    if (isAdmin) renderAdmin();
+    else if (currentVol) renderVolLeads(currentVol);
+    updateLeadCountHint();
+  } catch(e) {
+    showToast('Error: ' + e.message, 'error');
+    console.error(e);
+  }
+}
+
+function dataRows() { return allRows.slice(1); }
+
+function volRows(vol) {
+  return dataRows().filter(r => (r[COL.volunteer] || '').trim().toLowerCase() === vol.toLowerCase());
+}
+
+function updateLeadCountHint() {
+  const sel = document.getElementById('vol-select').value;
+  if (!sel || !allRows.length) { document.getElementById('lead-count-hint').style.display = 'none'; return; }
+  const cnt = volRows(sel).length;
+  document.getElementById('lead-count-num').textContent = cnt;
+  document.getElementById('lead-count-hint').style.display = 'block';
+}
+
+document.getElementById('vol-select').addEventListener('change', updateLeadCountHint);
+
+async function handleVolLogin() {
+  const sel = document.getElementById('vol-select').value;
+  if (!sel) { showToast('Please select your name', 'error'); return; }
+  currentVol = sel;
+  if (!allRows.length) await loadSheet();
+  setTopbar('My Leads — ' + sel, volRows(sel).length + ' leads assigned', 'vol');
+  document.getElementById('switch-btn').style.display = 'inline';
+  showScreen('vol');
+  renderVolLeads(sel);
+}
+
+function handleSwitch() {
+  if (isAdmin) { showScreen('landing'); }
+  else { showScreen('landing'); currentVol = ''; }
+  setTopbar('MH Leads Portal', 'Select your name to continue', 'vol');
+  document.getElementById('switch-btn').style.display = 'none';
+}
+
+function renderVolLeads(vol) {
+  const rows = volRows(vol);
+  const container = document.getElementById('vol-leads-container');
+  if (!rows.length) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">📋</div><h3>No leads assigned yet</h3><p>Check back later or contact your admin.</p></div>`;
+    return;
+  }
+  container.innerHTML = rows.map((row, i) => {
+    const globalIdx = allRows.findIndex(r => r === row); // actual row index in allRows
+    const sno = row[COL.sno] || (i+1);
+    const name = row[COL.name] || 'Unknown';
+    const num = formatNumber(row[COL.number] || '');
+    const rawNum = row[COL.number] || '';
+    const s1 = row[COL.s1] || '';
+    const c1 = row[COL.c1] || '';
+    const s2 = row[COL.s2] || '';
+    const c2 = row[COL.c2] || '';
+    const d1 = row[COL.d1] ? `<span style="font-size:11px;color:var(--text3);">Logged: ${formatDate(row[COL.d1])}</span>` : '';
+    const d2 = row[COL.d2] ? `<span style="font-size:11px;color:var(--text3);">Logged: ${formatDate(row[COL.d2])}</span>` : '';
+    const statusOpts = STATUSES.map(s => `<option ${s === s1 ? 'selected' : ''}>${s}</option>`).join('');
+    const status2Opts = ['— not yet —', ...STATUSES.slice(1)].map(s => `<option ${s === s2 ? 'selected' : ''}>${s}</option>`).join('');
+    return `
+    <div class="lead-card" data-row="${globalIdx}">
+      <div class="lead-header">
+        <div class="lead-num-row">
+          <div>
+            <div class="lead-name">${name}</div>
+            <div class="lead-num">${num}</div>
+          </div>
+          <span class="lead-sno">#${sno}</span>
+        </div>
+      </div>
+      <div class="action-row">
+        <a class="action-btn btn-call" href="${telLink(rawNum)}">
+          <svg class="call-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8a19.79 19.79 0 01-3.07-8.69A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z"/></svg>
+          Call
+        </a>
+        <a class="action-btn btn-wa" href="${waLink(rawNum)}" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          WhatsApp
+        </a>
+      </div>
+      <div class="section-divider">1st call</div>
+      <div class="field-group">
+        <div class="field-label">Status</div>
+        <div class="select-wrap" style="margin-bottom:8px;">
+          <select class="s1-select" data-row="${globalIdx}">${statusOpts}</select>
+        </div>
+        <div class="field-label">Remarks</div>
+        <textarea class="c1-input" data-row="${globalIdx}" placeholder="Add remarks…" rows="2">${c1}</textarea>
+        ${d1}
+      </div>
+      <div class="second-call-box">
+        <div class="section-divider">2nd call</div>
+        <div class="field-group">
+          <div class="field-label">Status</div>
+          <div class="select-wrap" style="margin-bottom:8px;">
+            <select class="s2-select" data-row="${globalIdx}">${status2Opts}</select>
+          </div>
+          <div class="field-label">Remarks</div>
+          <textarea class="c2-input" data-row="${globalIdx}" placeholder="Add remarks…" rows="2">${c2}</textarea>
+          ${d2}
+        </div>
+      </div>
+      <button class="save-btn" onclick="saveLeadRow(${globalIdx}, this)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Save
+      </button>
+    </div>`;
+  }).join('');
+}
+
+async function saveLeadRow(rowIdx, btn) {
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner" style="width:16px;height:16px;border-width:2px;margin:0 auto;"></div>';
+  try {
+    const card = btn.closest('.lead-card');
+    const s1 = card.querySelector('.s1-select').value;
+    const c1 = card.querySelector('.c1-input').value;
+    const s2 = card.querySelector('.s2-select').value;
+    const c2 = card.querySelector('.c2-input').value;
+    const now = new Date().toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+    const row = allRows[rowIdx];
+    const s1Changed = s1 !== (row[COL.s1] || '') && !s1.startsWith('—');
+    const s2Changed = s2 !== (row[COL.s2] || '') && !s2.startsWith('—');
+    const d1 = s1Changed ? now : (row[COL.d1] || '');
+    const d2 = s2Changed ? now : (row[COL.d2] || '');
+    const sheetRow = rowIdx + 1; // 1-based
+    const range = `${SHEET_NAME}!E${sheetRow}:J${sheetRow}`;
+    await sheetsRequest('PUT', range, {
+      range,
+      majorDimension: 'ROWS',
+      values: [[s1.startsWith('—') ? '' : s1, c1, d1, s2.startsWith('—') ? '' : s2, c2, d2]]
+    });
+    allRows[rowIdx][COL.s1] = s1.startsWith('—') ? '' : s1;
+    allRows[rowIdx][COL.c1] = c1;
+    allRows[rowIdx][COL.d1] = d1;
+    allRows[rowIdx][COL.s2] = s2.startsWith('—') ? '' : s2;
+    allRows[rowIdx][COL.c2] = c2;
+    allRows[rowIdx][COL.d2] = d2;
+    showToast('Saved ✓', 'success');
+  } catch(e) {
+    showToast('Save failed: ' + e.message, 'error');
+    console.error(e);
+  }
+  btn.disabled = false;
+  btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save`;
+}
+
+function renderAdmin() {
+  const filter = document.getElementById('admin-vol-filter').value;
+  const rows = filter ? dataRows().filter(r => (r[COL.volunteer]||'').trim() === filter) : dataRows();
+  // stats
+  const total = rows.length;
+  const called = rows.filter(r => r[COL.s1] && !r[COL.s1].startsWith('—')).length;
+  const interested = rows.filter(r => (r[COL.s1]||'').toLowerCase().includes('interested') && !(r[COL.s1]||'').toLowerCase().includes('not')).length;
+  const registered = rows.filter(r => (r[COL.s1]||'').toLowerCase().includes('registered')).length;
+  document.getElementById('admin-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">${filter ? 'Assigned' : 'Total leads'}</div><div class="stat-val">${total}</div></div>
+    <div class="stat-card"><div class="stat-label">Called</div><div class="stat-val">${called}</div></div>
+    <div class="stat-card"><div class="stat-label">Interested</div><div class="stat-val">${interested}</div></div>
+    <div class="stat-card"><div class="stat-label">Registered</div><div class="stat-val">${registered}</div></div>`;
+  const container = document.getElementById('admin-leads-container');
+  if (!rows.length) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">📋</div><h3>No leads found</h3><p>Try a different filter.</p></div>`;
+    return;
+  }
+  const volOptions = ['— unassigned —', ...VOLUNTEERS].map(v => `<option ${v === '— unassigned —' ? '' : ''}>${v}</option>`).join('');
+  container.innerHTML = rows.map((row) => {
+    const globalIdx = allRows.indexOf(row);
+    const sno = row[COL.sno] || '';
+    const name = row[COL.name] || 'Unknown';
+    const num = formatNumber(row[COL.number] || '');
+    const vol = row[COL.volunteer] || '';
+    const s1 = row[COL.s1] || '';
+    const s2 = row[COL.s2] || '';
+    const d1 = row[COL.d1] || '';
+    const d2 = row[COL.d2] || '';
+    const displayStatus = s1 || 'Pending';
+    const opts = ['— unassigned —', ...VOLUNTEERS].map(v => `<option value="${v}" ${v === vol ? 'selected' : ''}>${v}</option>`).join('');
+    return `
+    <div class="admin-lead-card" data-row="${globalIdx}">
+      <div class="admin-lead-top">
+        <div>
+          <div class="admin-lead-name">#${sno} ${name}</div>
+          <div class="admin-lead-num">${num}</div>
+        </div>
+        <span class="status-pill ${statusPillClass(displayStatus)}">${displayStatus}</span>
+      </div>
+      <div class="date-tags">
+        <span class="date-tag">1st: ${formatDate(d1) || '—'}</span>
+        <span class="date-tag">2nd: ${formatDate(d2) || '—'}</span>
+      </div>
+      <div class="assign-row">
+        <span class="assign-label">Assigned to</span>
+        <div class="select-wrap" style="flex:1;margin-bottom:0;">
+          <select class="assign-select admin-assign" data-row="${globalIdx}">${opts}</select>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function saveAllAssignments() {
+  const selects = document.querySelectorAll('.admin-assign');
+  if (!selects.length) { showToast('Nothing to save', ''); return; }
+  showToast('Saving...', '');
+  try {
+    const updates = [];
+    selects.forEach(sel => {
+      const rowIdx = parseInt(sel.dataset.row);
+      const val = sel.value.startsWith('—') ? '' : sel.value;
+      if (val !== (allRows[rowIdx][COL.volunteer] || '')) {
+        updates.push({ rowIdx, val });
+      }
+    });
+    if (!updates.length) { showToast('No changes to save', ''); return; }
+    for (const u of updates) {
+      const sheetRow = u.rowIdx + 1;
+      const range = `${SHEET_NAME}!D${sheetRow}`;
+      await sheetsRequest('PUT', range, { range, majorDimension: 'ROWS', values: [[u.val]] });
+      allRows[u.rowIdx][COL.volunteer] = u.val;
+    }
+    showToast(`${updates.length} assignment(s) saved ✓`, 'success');
+    renderAdmin();
+  } catch(e) {
+    showToast('Error: ' + e.message, 'error');
+  }
+}
+
+// INIT
+(async function init() {
+  if (isAdmin) {
+    setTopbar('Admin Dashboard', 'MH Leads · full view', 'admin');
+    document.getElementById('role-badge').textContent = 'Admin';
+    document.getElementById('role-badge').className = 'badge badge-admin';
+    document.getElementById('switch-btn').style.display = 'none';
+    showScreen('admin');
+    await loadSheet();
+    renderAdmin();
+  } else {
+    setTopbar('MH Leads Portal', 'Select your name to continue', 'vol');
+    showScreen('landing');
+    // Preload sheet in background for faster count hint
+    loadSheet().catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
